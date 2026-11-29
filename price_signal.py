@@ -18,7 +18,7 @@ def assign_price_signals(assets: List[AssetData], years_rebound: int) -> List[As
 
     for asset in assets:
 
-        # Only evaluate investment assets
+        # Only evaluate investment assets and gold
         if asset.asset_class not in {"Core", "Growth", "Speculative", "Gold"}:
             asset.price_signal = None
             asset.calmar_ratio = None
