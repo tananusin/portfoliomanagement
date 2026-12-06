@@ -36,9 +36,9 @@ def assign_price_signals(assets: List[AssetData], years_rebound: int) -> List[As
 
         # Need basic price inputs
         if (
-            asset.price is None
-            or asset.high_52w is None
-            or asset.low_52w is None
+            asset.price in (None, 0)
+            or asset.high_52w in (None, 0)
+            or asset.low_52w in (None, 0)
         ):
             continue
 
