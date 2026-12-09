@@ -40,11 +40,11 @@ def show_risk_class_table(risk_classes):
         )
     if "Target Weight" in df:
         df["Target Weight"] = df["Target Weight"].map(
-            lambda x: f"{x:.0%}" if pd.notnull(x) else ""
+            lambda x: f"{x:.1%}" if pd.notnull(x) else ""
         )
     if "MDD Contribution" in df:
         df["MDD Contribution"] = df["MDD Contribution"].map(
-            lambda x: f"{x:.0%}" if pd.notnull(x) else ""
+            lambda x: f"{x:.1%}" if pd.notnull(x) else ""
         )
 
     st.dataframe(df, use_container_width=True)
