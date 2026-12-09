@@ -35,6 +35,7 @@ class AssetData:
     # Position Size
     drift: Optional[float] = None
     drift_relative: Optional[float] = None
+    effective_threshold: Optional[float] = None
     position_size: Optional[str] = None
     drift_amount: Optional[float] = None
     partial_rebalance_amount: Optional[float] = None
