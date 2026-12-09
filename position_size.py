@@ -6,7 +6,8 @@ from typing import List
 
 def set_position_size(asset: AssetData, user_pref: UserPreference, total_thb: float) -> None:
     """
-    Calculate drift, drift_relative and classify position size.
+    Calculate drift, effective threshold, position size,
+    and full/partial rebalance amounts.
     """
 
     drift_threshold = user_pref.threshold_drift
@@ -16,7 +17,9 @@ def set_position_size(asset: AssetData, user_pref: UserPreference, total_thb: fl
     if asset.weight is None or asset.target is None:
         asset.drift = None
         asset.drift_relative = None
+        asset.effective_threshold = None
         asset.drift_amount = None
+        asset.partial_rebalance_amount = None
         asset.position_size = "-"
         return
 
@@ -24,24 +27,41 @@ def set_position_size(asset: AssetData, user_pref: UserPreference, total_thb: fl
     if asset.target == 0:
         asset.drift = asset.weight
         asset.drift_relative = None
+        asset.effective_threshold = 0.0
         asset.drift_amount = asset.drift * total_thb
-        asset.position_size = "oversize"
+        asset.partial_rebalance_amount = asset.drift_amount
+        asset.position_size = "oversize" if asset.weight > 0 else "-"
         return
 
     # Calculate drift
     asset.drift = asset.weight - asset.target
     asset.drift_relative = asset.drift / asset.target
+
+    # Calculate effective threshold
+    asset.effective_threshold = min(
+        drift_threshold,
+        asset.target * drift_relative_threshold
+    )
+
+    # Full rebalance amount
     asset.drift_amount = asset.drift * total_thb
 
-    # Position classification
-    if asset.drift < -drift_threshold or asset.drift_relative < -drift_relative_threshold:
+    # Position classification and partial rebalance amount
+    if asset.drift < -asset.effective_threshold:
         asset.position_size = "undersize"
+        asset.partial_rebalance_amount = (
+            asset.drift + asset.effective_threshold
+        ) * total_thb
 
-    elif asset.drift > drift_threshold or asset.drift_relative > drift_relative_threshold:
+    elif asset.drift > asset.effective_threshold:
         asset.position_size = "oversize"
+        asset.partial_rebalance_amount = (
+            asset.drift - asset.effective_threshold
+        ) * total_thb
 
     else:
         asset.position_size = "-"
+        asset.partial_rebalance_amount = 0.0
 
 
 def assign_position_sizes(
