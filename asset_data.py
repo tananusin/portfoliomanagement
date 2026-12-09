@@ -37,6 +37,7 @@ class AssetData:
     drift_relative: Optional[float] = None
     position_size: Optional[str] = None
     drift_amount: Optional[float] = None
+    partial_rebalance_amount: Optional[float] = None
 
     # Price Signal
     high_52w: Optional[float] = None
